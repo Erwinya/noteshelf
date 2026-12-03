@@ -57,7 +57,18 @@ public class NoteService {
      * Suggests an unused default title for a newly created note.
      */
     public String nextUntitledTitle() {
-        final String base = "New Note";
+        return uniqueTitle("New Note");
+    }
+
+    /**
+     * Returns {@code preferred} when unused; otherwise appends {@code (2)}, {@code (3)}, ...
+     */
+    public String uniqueTitle(String preferred) {
+        Objects.requireNonNull(preferred, "preferred must not be null");
+        String base = preferred.trim();
+        if (base.isEmpty()) {
+            throw new IllegalArgumentException("preferred title must not be blank");
+        }
         if (notes.stream().noneMatch(note -> note.getTitle().equals(base))) {
             return base;
         }
@@ -69,6 +80,36 @@ public class NoteService {
             }
             suffix++;
         }
+    }
+
+    /**
+     * Inserts a copy of the note at {@code index} with a collision-free title.
+     *
+     * @return the duplicated note
+     */
+    public Note duplicateNote(int index) {
+        if (index < 0 || index >= notes.size()) {
+            throw new IndexOutOfBoundsException("note index out of range: " + index);
+        }
+        Note source = notes.get(index);
+        Note copy = Note.of(uniqueTitle(source.getTitle()), source.getContent());
+        notes.add(index + 1, copy);
+        return copy;
+    }
+
+    /**
+     * Finds the first note whose title equals {@code title} ignoring case.
+     *
+     * @return index, or {@code -1} when not found
+     */
+    public int findIndexByTitleIgnoreCase(String title) {
+        Objects.requireNonNull(title, "title must not be null");
+        for (int i = 0; i < notes.size(); i++) {
+            if (notes.get(i).getTitle().equalsIgnoreCase(title)) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     public int indexOf(Note note) {
