@@ -60,6 +60,39 @@ class NoteServiceTest {
     }
 
     @Test
+    void uniqueTitleRejectsBlankAndFillsGaps() {
+        NoteService service = new NoteService(tempDir.resolve("notes.ser"));
+        assertThrows(IllegalArgumentException.class, () -> service.uniqueTitle("  "));
+        service.addNote(Note.of("Draft", "a"));
+        assertEquals("Draft (2)", service.uniqueTitle("Draft"));
+        assertEquals("Ideas", service.uniqueTitle("Ideas"));
+    }
+
+    @Test
+    void duplicateNoteInsertsCopyWithUniqueTitle() {
+        NoteService service = new NoteService(tempDir.resolve("notes.ser"));
+        service.addNote(Note.of("Alpha", "body"));
+        service.addNote(Note.of("Beta", "other"));
+
+        Note copy = service.duplicateNote(0);
+        assertEquals("Alpha (2)", copy.getTitle());
+        assertEquals("body", copy.getContent());
+        assertEquals(3, service.getNoteCount());
+        assertEquals("Alpha (2)", service.getNote(1).getTitle());
+        assertEquals("Beta", service.getNote(2).getTitle());
+        assertThrows(IndexOutOfBoundsException.class, () -> service.duplicateNote(9));
+    }
+
+    @Test
+    void findIndexByTitleIgnoreCase() {
+        NoteService service = new NoteService(tempDir.resolve("notes.ser"));
+        service.addNote(Note.of("Meeting Notes", "agenda"));
+        assertEquals(0, service.findIndexByTitleIgnoreCase("meeting notes"));
+        assertEquals(-1, service.findIndexByTitleIgnoreCase("missing"));
+        assertThrows(NullPointerException.class, () -> service.findIndexByTitleIgnoreCase(null));
+    }
+
+    @Test
     void updateAndRemovePersist() {
         Path saveFile = tempDir.resolve("notes.ser");
         NoteService service = new NoteService(saveFile);

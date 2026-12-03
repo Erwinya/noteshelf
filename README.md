@@ -6,7 +6,8 @@ Repository: [Erwinya/noteshelf](https://github.com/Erwinya/noteshelf)
 
 ## Features
 
-- Multi-note sidebar (add, remove, rename) with unique default titles and blank-title guard
+- Multi-note sidebar (add, remove, rename, duplicate) with unique default titles and blank-title guard
+- Case-insensitive title lookup helpers for service-layer search
 - Modern formatting toolbar (fonts, styles, colors, alignment, lists)
 - File open/save and export (TXT, RTF, HTML)
 - Undo / redo, find & replace
@@ -17,7 +18,7 @@ Repository: [Erwinya/noteshelf](https://github.com/Erwinya/noteshelf)
 
 - Java 17+
 - Maven 3.9+ (optional if you only run a packaged JAR)
-- GitHub Actions CI runs `mvn test` on push
+- GitHub Actions CI runs `mvn test` on Ubuntu and Windows
 
 ## Run
 
@@ -30,9 +31,12 @@ java -jar target/noteshelf-1.0.0.jar
 On Windows PowerShell:
 
 ```powershell
+mvn -q test
 mvn -q package
 java -jar target\noteshelf-1.0.0.jar
 ```
+
+`NoteService.uniqueTitle`, `duplicateNote`, and `findIndexByTitleIgnoreCase` keep sidebar titles collision-free when cloning notes.
 
 ## Project structure
 
